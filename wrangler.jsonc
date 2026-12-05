@@ -1,0 +1,29 @@
+// Your own copy of the Vitals for AI server. Nothing here needs editing to deploy:
+// Cloudflare creates the database and key-value store on first deploy and gives the
+// server a workers.dev address. See README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vitals-for-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "kv_namespaces": [{ "binding": "OAUTH_KV","id": "24b094a5f6344bbb8825600bbbb24f06" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "vitals-for-ai","database_id": "878ebac9-d7ff-434a-a4ed-a511294c5c40" }],
+  "ratelimits": [
+    // Per connection: tool calls an AI client may make.
+    { "name": "MCP_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    // Pairing-code lookups, so codes cannot be guessed.
+    { "name": "PAIR_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "vars": {
+    // Sign in with Apple tokens must be issued for the App Store app. Do not change.
+    "APPLE_BUNDLE_ID": "com.nagakaze.health",
+    // "false": anyone with the app who knows this server's address can create an account
+    // on it. Accounts are separate and cannot read each other's data.
+    // "true": the first person to sign in owns the server and nobody else can sign up.
+    "SINGLE_USER": "false"
+  },
+  "observability": { "enabled": true }
+}
